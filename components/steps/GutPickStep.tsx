@@ -5,20 +5,20 @@ import { useStudy } from "@/lib/store";
 import { getBlock } from "@/lib/flow";
 import { studyConfig } from "@/config/study.config";
 import { seededShuffle } from "@/lib/randomize";
-import { paramsFor, prepareBlockImages, type StimulusSet } from "@/lib/stimuli";
-import type { CorrectionParams } from "@/lib/correction";
-import type { Group, OvenId } from "@/lib/types";
+import { invalidateBlockImages, prepareBlockImages, type StimulusSet } from "@/lib/stimuli";
+import { blockParams } from "@/lib/useBlockImages";
+import { now } from "@/lib/time";
+import type { BlockIndex, Group, OvenId } from "@/lib/types";
 import Button from "@/components/ui/Button";
+import StepLayout from "@/components/ui/StepLayout";
+import StimulusFrame from "@/components/ui/StimulusFrame";
+import StimulusError from "@/components/ui/StimulusError";
 import type { StepProps } from "./index";
 
 type Phase = "intro" | "loading" | "fixation" | "showing" | "choose";
 
- // Kept outside the component so the React lint rule doesn't flag it.
-// It is only ever called from event handlers and timers, never during render.
-const now = () => performance.now();
-
 export default function GutPickStep({ step }: StepProps) {
-  const index = step.block ?? 0;
+  const index = (step.block ?? 0) as BlockIndex;
   const group = useStudy((s) => s.group) as Group;
   const sessionId = useStudy((s) => s.sessionId) ?? "";
   const saveAnswer = useStudy((s) => s.saveAnswer);
@@ -32,6 +32,7 @@ export default function GutPickStep({ step }: StepProps) {
   const [phase, setPhase] = useState<Phase>("intro");
   const [current, setCurrent] = useState(0);
   const [restarted, setRestarted] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const exposures = useRef<number[]>([]);
   const shownAt = useRef(0);
@@ -41,7 +42,6 @@ export default function GutPickStep({ step }: StepProps) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const run = useRef(0);
   const checked = useRef(false);
- 
 
   // A refresh in the middle of this step counts as an interruption.
   useEffect(() => {
@@ -76,8 +76,10 @@ export default function GutPickStep({ step }: StepProps) {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [phase]);
 
+  // On unmount, stop the timer and make any pending animation frame callbacks a no-op.
   useEffect(
     () => () => {
+      run.current += 1;
       if (timer.current) clearTimeout(timer.current);
     },
     []
@@ -85,9 +87,15 @@ export default function GutPickStep({ step }: StepProps) {
 
   async function start() {
     setPhase("loading");
-    const answers = useStudy.getState().answers;
-    const saved = answers[`block${index}`] as { params: CorrectionParams } | undefined;
-    const set = await prepareBlockImages(block, saved?.params ?? paramsFor(block, answers));
+    setLoadError(false);
+    let set: StimulusSet;
+    try {
+      set = await prepareBlockImages(block, blockParams(block, index));
+    } catch {
+      setLoadError(true);
+      setPhase("intro");
+      return;
+    }
     setImages(set);
     exposures.current = [];
     setCurrent(0);
@@ -118,6 +126,20 @@ export default function GutPickStep({ step }: StepProps) {
     );
   }
 
+  // A picture could not be shown: stop the sequence and offer to load the pictures again.
+  // The sequence then starts over, so it is marked as interrupted like a tab switch.
+  function handleImageError() {
+    run.current += 1;
+    if (timer.current) clearTimeout(timer.current);
+    invalidateBlockImages(block);
+    interrupted.current = true;
+    exposures.current = [];
+    setImages(null);
+    setCurrent(0);
+    setLoadError(true);
+    setPhase("intro");
+  }
+
   function choose(position: number) {
     saveAnswer(`gutPick${index}`, {
       order,
@@ -133,46 +155,55 @@ export default function GutPickStep({ step }: StepProps) {
 
   if (phase === "intro" || phase === "loading") {
     return (
-      <div className="space-y-6">
-        <h1 className="font-display text-3xl">First impression</h1>
-        {restarted && (
-          <p className="rounded-xl border border-line bg-card p-3 text-sm">
-            The pictures were interrupted, so they will start again from the first oven.
-          </p>
-        )}
-        <p className="text-sm text-muted">
-          You will see three ovens, one at a time, for {studyConfig.gutPickMs / 1000} seconds
-          each. Afterwards, pick the one you liked most. Go with your gut feeling.
-        </p>
-        <Button onClick={start} disabled={phase === "loading"}>
-          {phase === "loading" ? "Loading…" : "Start"}
-        </Button>
-      </div>
+      <StepLayout
+        title="First impression"
+        description={
+          <>
+            {loadError && (
+              <div className="rounded-xl border border-line bg-card">
+                <StimulusError />
+              </div>
+            )}
+            {restarted && !loadError && (
+              <p role="status" className="rounded-xl border border-line bg-card p-3 text-ink">
+                The pictures were interrupted, so they will start again from the first oven.
+              </p>
+            )}
+            <p>
+              You will see three ovens, one at a time, for {studyConfig.gutPickMs / 1000} seconds
+              each. Afterwards, pick the one you liked most. Go with your gut feeling.
+            </p>
+          </>
+        }
+        actions={
+          <Button onClick={start} disabled={phase === "loading"}>
+            {phase === "loading" ? "Loading…" : loadError ? "Try again" : "Start"}
+          </Button>
+        }
+      />
     );
   }
 
   if (phase === "choose") {
     return (
-      <div className="space-y-6">
-        <h1 className="font-display text-3xl">Which oven did you like most?</h1>
-        <p className="text-sm text-muted">Go with your first impression.</p>
-        <div className="flex flex-wrap gap-3">
-          {order.map((_, position) => (
-            <Button key={position} onClick={() => choose(position)}>
-              Oven {position + 1}
-            </Button>
-          ))}
-        </div>
-      </div>
+      <StepLayout
+        title="Which oven did you like most?"
+        description={<p>Go with your first impression.</p>}
+        actions={order.map((_, position) => (
+          <Button key={position} onClick={() => choose(position)}>
+            Oven {position + 1}
+          </Button>
+        ))}
+      />
     );
   }
 
   return (
-    <div className="space-y-4">
-      <p className="text-center text-sm text-muted">
-        {phase === "showing" ? `Oven ${current + 1}` : "\u00a0"}
-      </p>
-      <div className="mx-auto flex aspect-[1600/1067] w-full items-center justify-center overflow-hidden rounded-2xl bg-stimulus p-2">
+    <StepLayout
+      title="First impression"
+      meta={phase === "showing" ? `Oven ${current + 1}` : "\u00a0"}
+    >
+      <StimulusFrame className="bg-stimulus p-2">
         {phase === "showing" && images ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -180,12 +211,15 @@ export default function GutPickStep({ step }: StepProps) {
             src={images[order[current]]}
             alt={`Oven ${current + 1}`}
             onLoad={handleImageLoad}
+            onError={handleImageError}
             className="size-full object-contain"
           />
         ) : (
-          <span className="text-2xl text-muted">+</span>
+          <span className="text-2xl text-muted" aria-hidden="true">
+            +
+          </span>
         )}
-      </div>
-    </div>
+      </StimulusFrame>
+    </StepLayout>
   );
 }

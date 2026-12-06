@@ -7,6 +7,9 @@ import { studyConfig } from "@/config/study.config";
 import { now } from "@/lib/time";
 import type { Attribute, BlockIndex, OvenId } from "@/lib/types";
 import Button from "@/components/ui/Button";
+import StepLayout from "@/components/ui/StepLayout";
+import StimulusFrame from "@/components/ui/StimulusFrame";
+import StimulusError from "@/components/ui/StimulusError";
 import RatingScale from "@/components/ui/RatingScale";
 import type { StepProps } from "./index";
 
@@ -14,7 +17,7 @@ type Ratings = Record<OvenId, Partial<Record<Attribute, number>>>;
 
 export default function RatingStep({ step }: StepProps) {
   const index = (step.block ?? 0) as BlockIndex;
-  const { images } = useBlockImages(index);
+  const { images, error, fail, retry } = useBlockImages(index);
   const saveAnswer = useStudy((s) => s.saveAnswer);
   const next = useStudy((s) => s.next);
   const { min, max } = studyConfig.ratingScale;
@@ -53,17 +56,34 @@ export default function RatingStep({ step }: StepProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="font-display text-3xl">Oven {position + 1}</h1>
-
-      <div className="mx-auto flex aspect-[1600/1067] w-full items-center justify-center overflow-hidden rounded-2xl bg-stimulus p-2">
-        {images ? (
+    <StepLayout
+      title={`Oven ${position + 1}`}
+      meta={`Oven ${position + 1} of ${order.length}`}
+      actions={
+        error ? (
+          <Button onClick={retry}>Try again</Button>
+        ) : (
+          <Button disabled={!complete || !images} onClick={handleNext}>
+            {position < order.length - 1 ? "Next oven" : "Continue"}
+          </Button>
+        )
+      }
+    >
+      <StimulusFrame className="bg-stimulus p-2">
+        {error ? (
+          <StimulusError />
+        ) : images ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={images[oven]} alt={`Oven ${position + 1}`} className="size-full object-contain" />
+          <img
+            src={images[oven]}
+            alt={`Oven ${position + 1}`}
+            onError={fail}
+            className="size-full object-contain"
+          />
         ) : (
           <span className="text-sm text-muted">Loading…</span>
         )}
-      </div>
+      </StimulusFrame>
 
       {studyConfig.attributes.map((attr) => (
         <RatingScale
@@ -78,10 +98,6 @@ export default function RatingStep({ step }: StepProps) {
           onChange={(v) => rate(attr, v)}
         />
       ))}
-
-      <Button disabled={!complete} onClick={handleNext}>
-        {position < order.length - 1 ? "Next oven" : "Continue"}
-      </Button>
-    </div>
+    </StepLayout>
   );
 }
