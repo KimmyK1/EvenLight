@@ -63,7 +63,7 @@ export const studyConfig = {
     },
   },
 
-// Reference setup: acer laptop, brightness 80%, auto-brightness off, Night Shift off, indoor lamp light. Mean of 3 runs, 6 Dec 2026.
+  // Reference setup: acer laptop, brightness 80%, auto-brightness off, Night Shift off, indoor lamp light. Mean of 3 runs, 6 Dec 2026.
   reference: { darkThreshold: 0.018, lightGap: 0.018, tint: -0.02 },
   limits: { gammaMin: 0.6, gammaMax: 1.4, tintMax: 0.15 },
 
