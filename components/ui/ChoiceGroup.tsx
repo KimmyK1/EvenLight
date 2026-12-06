@@ -12,7 +12,7 @@ type Props = {
 
 export default function ChoiceGroup({ legend, name, options, value, onChange }: Props) {
   return (
-    <fieldset>
+    <fieldset className="space-y-3">
       <legend className="mb-3 font-medium">{legend}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => {
@@ -20,10 +20,10 @@ export default function ChoiceGroup({ legend, name, options, value, onChange }: 
           return (
             <label
               key={o.value}
-              className={`cursor-pointer rounded-full border px-4 py-2 text-sm transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${
+              className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
                 selected
                   ? "border-accent bg-accent text-bg"
-                  : "border-line bg-card text-ink"
+                  : "border-line bg-card text-ink hover:border-muted"
               }`}
             >
               <input
