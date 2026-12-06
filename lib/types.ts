@@ -32,3 +32,5 @@ export type CalibrationResult = {
   value: number;
   consistent: boolean;
 };
+
+export type Attribute = "modern" | "premium" | "innovative" | "cozy";
