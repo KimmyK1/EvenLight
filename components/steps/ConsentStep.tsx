@@ -10,16 +10,18 @@ export default function ConsentStep() {
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [website, setWebsite] = useState("");
   const start = useStudy((s) => s.start);
   const next = useStudy((s) => s.next);
   const saveAnswer = useStudy((s) => s.saveAnswer);
   const { contactEmail, deleteBy } = studyConfig.consent;
+  
 
   async function handleContinue() {
     setLoading(true);
     setError(false);
     try {
-      const { sessionId, group } = await startSession();
+      const { sessionId, group } = await startSession(website);
       start(sessionId, group); // resets the store with the new session
       saveAnswer("consent", { agreed: true, at: new Date().toISOString() });
       next();
@@ -71,6 +73,20 @@ export default function ConsentStep() {
         </span>
       </label>
 
+           {/* Honeypot: hidden from people, bots fill it in hehe*/}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label>
+          Website
+          <input
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+          />
+        </label>
+      </div>
+     
       {error && (
         <p className="text-sm text-red-400">
           Something went wrong when starting the study. Please check your connection and try again.

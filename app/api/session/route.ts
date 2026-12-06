@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 
-export async function POST() {
+export async function POST(req: Request) {
+  // Honeypot: people never see this field, simple bots fill it in hehe.
+  const body = (await req.json().catch(() => ({}))) as { website?: unknown };
+  if (typeof body.website === "string" && body.website.trim() !== "") {
+    return NextResponse.json({ error: "Rejected" }, { status: 400 });
+  }
+
   const db = supabaseAdmin();
   const env = process.env.VERCEL_ENV ?? "development";
 
@@ -11,7 +17,7 @@ export async function POST() {
     .select("id, seq")
     .single();
 
-    if (error || !data) {
+  if (error || !data) {
     console.error("Session insert failed:", error);
     return NextResponse.json(
       {

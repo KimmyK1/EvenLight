@@ -7,9 +7,11 @@ type StudyState = {
   group: Group | null;
   stepIndex: number;
   answers: Record<string, unknown>;
+  submitted: boolean;
   start: (sessionId: string, group: Group) => void;
   next: () => void;
   saveAnswer: (key: string, value: unknown) => void;
+  markSubmitted: () => void;
   reset: () => void;
 };
 
@@ -18,6 +20,7 @@ const initial = {
   group: null,
   stepIndex: 0,
   answers: {},
+  submitted: false,
 };
 
 export const useStudy = create<StudyState>()(
@@ -28,6 +31,7 @@ export const useStudy = create<StudyState>()(
       next: () => set((s) => ({ stepIndex: s.stepIndex + 1 })),
       saveAnswer: (key, value) =>
         set((s) => ({ answers: { ...s.answers, [key]: value } })),
+      markSubmitted: () => set({ submitted: true }),
       reset: () => set(initial),
     }),
     {
