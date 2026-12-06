@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useStudy } from "@/lib/store";
 import { studyConfig } from "@/config/study.config";
 import Button from "@/components/ui/Button";
+import StepLayout from "@/components/ui/StepLayout";
 import { startSession } from "@/lib/api";
 
 export default function ConsentStep() {
@@ -15,7 +16,6 @@ export default function ConsentStep() {
   const next = useStudy((s) => s.next);
   const saveAnswer = useStudy((s) => s.saveAnswer);
   const { contactEmail, deleteBy } = studyConfig.consent;
-  
 
   async function handleContinue() {
     setLoading(true);
@@ -32,36 +32,42 @@ export default function ConsentStep() {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="font-display text-3xl">Before you start</h1>
-
-      <div className="space-y-4 text-sm leading-relaxed text-muted">
-        <p>
-          This study is part of a course project in DM2630 at KTH Royal Institute of
-          Technology. It looks at how people see oven lighting on different screens.
-        </p>
-        <p>
-          You will adjust a few test patterns on your screen, then look at pictures of
-          ovens and rate them. It takes about 10 minutes.
-        </p>
-        <p>
-          <span className="text-ink">What is collected:</span> your answers, the country
-          you are in, an age range, and technical details about your screen (size,
-          resolution and colour settings). No name, email or IP address is stored.
-        </p>
-        <p>
-          <span className="text-ink">Your answers are anonymous.</span> At the end you
-          get a code. If you want your answers deleted later, email the code to{" "}
-          {contactEmail}.
-        </p>
-        <p>
-          Taking part is voluntary. You can stop at any time by closing the page, and if
-          you stop before the end your answers are not used and are deleted. The data is
-          stored on a server in the EU and deleted by {deleteBy}.
-        </p>
-      </div>
-
-      <label className="flex items-start gap-3 text-sm">
+    <StepLayout
+      title="Before you start"
+      description={
+        <>
+          <p>
+            This study is part of a course project in DM2630 at KTH Royal Institute of
+            Technology. It looks at how people see oven lighting on different screens.
+          </p>
+          <p>
+            You will adjust a few test patterns on your screen, then look at pictures of
+            ovens and rate them. It takes about 10 minutes.
+          </p>
+          <p>
+            <span className="text-ink">What is collected:</span> your answers, the country
+            you are in, an age range, and technical details about your screen (size,
+            resolution and colour settings). No name, email or IP address is stored.
+          </p>
+          <p>
+            <span className="text-ink">Your answers are anonymous.</span> At the end you
+            get a code. If you want your answers deleted later, email the code to{" "}
+            <span className="break-all">{contactEmail}</span>.
+          </p>
+          <p>
+            Taking part is voluntary. You can stop at any time by closing the page, and if
+            you stop before the end your answers are not used and are deleted. The data is
+            stored on a server in the EU and deleted by {deleteBy}.
+          </p>
+        </>
+      }
+      actions={
+        <Button disabled={!agreed || loading} onClick={handleContinue}>
+          {loading ? "Starting…" : "Continue"}
+        </Button>
+      }
+    >
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm">
         <input
           type="checkbox"
           checked={agreed}
@@ -73,7 +79,7 @@ export default function ConsentStep() {
         </span>
       </label>
 
-           {/* Honeypot: hidden from people, bots fill it in hehe*/}
+      {/* Honeypot: hidden from people, simple bots fill it in. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
           Website
@@ -86,16 +92,12 @@ export default function ConsentStep() {
           />
         </label>
       </div>
-     
+
       {error && (
-        <p className="text-sm text-red-400">
+        <p role="alert" className="text-sm text-red-400">
           Something went wrong when starting the study. Please check your connection and try again.
         </p>
-       )}
-
-      <Button disabled={!agreed || loading} onClick={handleContinue}>
-        {loading ? "Starting…" : "Continue"}
-      </Button>
-    </div>
+      )}
+    </StepLayout>
   );
 }

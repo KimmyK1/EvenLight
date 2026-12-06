@@ -5,6 +5,7 @@ import { useStudy } from "@/lib/store";
 import { submitAnswers } from "@/lib/api";
 import { studyConfig } from "@/config/study.config";
 import Button from "@/components/ui/Button";
+import StepLayout from "@/components/ui/StepLayout";
 
 type Status = "saving" | "saved" | "error";
 
@@ -41,33 +42,26 @@ export default function DoneStep() {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="font-display text-3xl">Thank you!</h1>
-
-      {status === "saving" && (
-        <p className="text-sm text-muted">Saving your answers… please keep this page open.</p>
-      )}
-      {status === "saved" && (
-        <p className="text-sm text-muted">Your answers are saved. You can close this page now.</p>
-      )}
-      {status === "error" && (
-        <div className="space-y-3 rounded-2xl border border-line bg-card p-4">
-          <p className="text-sm">
-            We couldn&apos;t save your answers. Please check your internet connection and try
-            again. Your answers are kept on this page until then.
-          </p>
-          <Button onClick={retry}>Try again</Button>
-        </div>
-      )}
-
+    <StepLayout
+      title="Thank you!"
+      description={
+        <p role="status">
+          {status === "saving" && "Saving your answers… please keep this page open."}
+          {status === "saved" && "Your answers are saved. You can close this page now."}
+          {status === "error" &&
+            "We couldn't save your answers. Please check your internet connection and try again. Your answers are kept on this page until then."}
+        </p>
+      }
+      actions={status === "error" ? <Button onClick={retry}>Try again</Button> : undefined}
+    >
       <div className="rounded-2xl border border-line bg-card p-4">
         <p className="text-xs text-muted">Your code</p>
         <p className="font-mono text-2xl tracking-widest">{code}</p>
       </div>
       <p className="text-sm text-muted">
         If you want your answers deleted later, email this code to{" "}
-        {studyConfig.consent.contactEmail}.
+        <span className="break-all">{studyConfig.consent.contactEmail}</span>.
       </p>
-    </div>
+    </StepLayout>
   );
 }

@@ -6,6 +6,7 @@ import { studyConfig } from "@/config/study.config";
 import { collectDeviceInfo } from "@/lib/device";
 import Button from "@/components/ui/Button";
 import ChoiceGroup from "@/components/ui/ChoiceGroup";
+import StepLayout from "@/components/ui/StepLayout";
 
 type Answers = {
   country: string;
@@ -59,15 +60,18 @@ export default function PreSurveyStep() {
     next();
   }
 
-  return (
-    <div className="space-y-8">
-      <div className="space-y-2">
-        <h1 className="font-display text-3xl">About you and your screen</h1>
-        <p className="text-sm text-muted">
-          Please keep your screen brightness the same for the whole study.
-        </p>
-      </div>
+  const field = "min-h-12 w-full rounded-xl border border-line bg-card px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
+  return (
+    <StepLayout
+      title="About you and your screen"
+      description={<p>Please keep your screen brightness the same for the whole study.</p>}
+      actions={
+        <Button disabled={!complete} onClick={handleContinue}>
+          Continue
+        </Button>
+      }
+    >
       <div>
         <label htmlFor="country" className="mb-3 block font-medium">
           Which country are you in right now?
@@ -76,7 +80,7 @@ export default function PreSurveyStep() {
           id="country"
           value={a.country}
           onChange={(e) => set("country")(e.target.value)}
-          className="w-full rounded-xl border border-line bg-card px-4 py-3"
+          className={field}
         >
           <option value="" disabled>
             Choose a country
@@ -90,10 +94,12 @@ export default function PreSurveyStep() {
         {a.country === "Other" && (
           <input
             type="text"
+            aria-label="Your country"
             placeholder="Type your country"
+            maxLength={80}
             value={a.countryOther}
             onChange={(e) => set("countryOther")(e.target.value)}
-            className="mt-3 w-full rounded-xl border border-line bg-card px-4 py-3"
+            className={`mt-3 ${field}`}
           />
         )}
       </div>
@@ -110,10 +116,6 @@ export default function PreSurveyStep() {
         value={a.nightFilter}
         onChange={set("nightFilter")}
       />
-
-      <Button disabled={!complete} onClick={handleContinue}>
-        Continue
-      </Button>
-    </div>
+    </StepLayout>
   );
 }
