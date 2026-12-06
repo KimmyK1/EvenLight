@@ -8,7 +8,7 @@ import { computeCorrection, correctImage } from "@/lib/correction";
 import type { CalibrationResult } from "@/lib/types";
 import LevelSlider from "@/components/ui/LevelSlider";
 
-export default function DebugPage() {
+export default function DebugClient() {
   const hydrated = useHydrated();
   const answers = useStudy((s) => s.answers);
   const ref = studyConfig.reference;
