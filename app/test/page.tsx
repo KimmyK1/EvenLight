@@ -49,7 +49,7 @@ export default function TestPage() {
         </div>
       )}
 
-      <Step step={step} />
+        <Step key={stepIndex} step={step} />
     </main>
   );
 }

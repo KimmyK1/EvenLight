@@ -26,3 +26,9 @@ export type FlowStep = {
   id: StepId;
   block?: BlockIndex;
 };
+
+export type CalibrationResult = {
+  trials: number[];
+  value: number;
+  consistent: boolean;
+};

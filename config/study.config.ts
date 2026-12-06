@@ -6,7 +6,8 @@ export const studyConfig = {
   attributes: ["modern", "premium", "innovative", "cozy"] as const,
   ratingScale: { min: 1, max: 7 },
   gutPickMs: 3000,
-    consent: {
+
+  consent: {
     contactEmail: "Kimmykk@ug.kth.se",
     deleteBy: "30 June 2027",
   },
@@ -50,8 +51,20 @@ export const studyConfig = {
     ],
   },
 
-  // Measured on the reference setup. Placeholder values until step 5.
-  reference: { darkThreshold: 0.04, lightGap: 0.03 },
+  calibration: {
+    darkMaxLevel: 64,     // slider range in 8-bit levels (0 to 64 of 255)
+    lightMaxLevel: 64,
+    tintRange: 0.3,       // slider goes from -0.3 (bluer) to +0.3 (warmer)
+    tintGrey: 128,        // the grey level of the tint patch
+    tolerance: {
+      dark: 10,           // max difference between rounds, in levels
+      light: 10,
+      tint: 0.1,
+    },
+  },
+
+// Reference setup: acer laptop, brightness 80%, auto-brightness off, Night Shift off, indoor lamp light. Mean of 3 runs, 6 Dec 2026.
+  reference: { darkThreshold: 0.018, lightGap: 0.018, tint: -0.02 },
   limits: { gammaMin: 0.6, gammaMax: 1.4, tintMax: 0.15 },
 
   stimulusPath: (set: ImageSet, oven: OvenId) => `/stimuli/${set}-${oven}.jpg`,

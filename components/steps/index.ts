@@ -3,15 +3,18 @@ import type { FlowStep, StepId } from "@/lib/types";
 import PlaceholderStep from "./PlaceholderStep";
 import ConsentStep from "./ConsentStep";
 import PreSurveyStep from "./PreSurveyStep";
+import DarkCalibrationStep from "./DarkCalibrationStep";
+import LightCalibrationStep from "./LightCalibrationStep";
+import TintStep from "./TintStep";
 
 export type StepProps = { step: FlowStep };
 
 export const STEP_COMPONENTS: Record<StepId, ComponentType<StepProps>> = {
   consent: ConsentStep,
   preSurvey: PreSurveyStep,
-  darkCalibration: PlaceholderStep,
-  lightCalibration: PlaceholderStep,
-  tint: PlaceholderStep,
+  darkCalibration: DarkCalibrationStep,
+  lightCalibration: LightCalibrationStep,
+  tint: TintStep,
   blockIntro: PlaceholderStep,
   gutPick: PlaceholderStep,
   rating: PlaceholderStep,
