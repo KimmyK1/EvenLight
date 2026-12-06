@@ -11,45 +11,52 @@ export type Track = {
   buttonStep: number;
 };
 
+type Range = { min: number; max: number };
+
 // Removes floating point noise such as 0.30000000000000004.
 const tidy = (v: number) => Number(v.toFixed(6));
 
 const snap = (v: number, step: number) => tidy(Math.round(v / step) * step);
 
-const between = (rand: () => number, range: { min: number; max: number }, step: number) =>
-  snap(range.min + rand() * (range.max - range.min), step);
+// Two values from a range that are far apart: a low one in the bottom 40% of the range,
+// and a high one at least 60% of the range above it.
+function farApart(range: Range, step: number, randLow: () => number, randHigh: () => number) {
+  const span = range.max - range.min;
+  const low = range.min + randLow() * span * 0.4;
+  const highMin = low + span * 0.6;
+  const high = highMin + randHigh() * (range.max - highMin);
+  return { low: snap(low, step), high: snap(high, step) };
+}
 
-// Builds both rounds of a calibration slider. The seed is `${sessionId}-${stepId}-${round}`.
-// Round 1 starts at the low end ("invisible" or "very blue") or the high end ("clearly
-// visible" or "very warm"), decided by the round 1 seed. Round 2 starts at the other end.
 export function calibrationTracks(
   kind: CalibrationKind,
   sessionId: string,
   stepId: string
 ): [Track, Track] {
   const cfg = studyConfig.calibration;
-  let startLow = true;
+  const rand = [0, 1].map((round) => seededRandom(`${sessionId}-${stepId}-${round}`));
 
-  const tracks = [0, 1].map((round) => {
-    const rand = seededRandom(`${sessionId}-${stepId}-${round}`);
-    let min: number;
-    let max: number;
-    let step: number;
-    let buttonStep: number;
+  const startLow = rand[0]() < 0.5;
+  const firstGetsShortLowEnd = rand[0]() < 0.5;
 
-    if (kind === "level") {
-      step = cfg.levelStep;
-      buttonStep = cfg.levelButtonStep;
-      min = -between(rand, cfg.deadZone, step);
-      max = between(rand, cfg.maxLevel, step);
-    } else {
-      step = cfg.tintStep;
-      buttonStep = cfg.tintButtonStep;
-      min = -tidy(cfg.tintRange + between(rand, cfg.tintPad, step));
-      max = tidy(cfg.tintRange + between(rand, cfg.tintPad, step));
-    }
+  const step = kind === "level" ? cfg.levelStep : cfg.tintStep;
+  const buttonStep = kind === "level" ? cfg.levelButtonStep : cfg.tintButtonStep;
+  const lowRange = kind === "level" ? cfg.deadZone : cfg.tintPad;
+  const highRange = kind === "level" ? cfg.maxLevel : cfg.tintPad;
 
-    if (round === 0) startLow = rand() < 0.5;
+  const lowEnd = farApart(lowRange, step, rand[0], rand[1]);
+  const highEnd = farApart(highRange, step, rand[1], rand[0]);
+
+  // Round A: short lower extension, long upper one. Round B: the opposite.
+  const ends = [
+    { below: lowEnd.low, above: highEnd.high },
+    { below: lowEnd.high, above: highEnd.low },
+  ];
+  if (kind === "level" || !firstGetsShortLowEnd) ends.reverse();
+
+  const tracks = ends.map(({ below, above }, round) => {
+    const min = kind === "level" ? -below : -tidy(cfg.tintRange + below);
+    const max = kind === "level" ? above : tidy(cfg.tintRange + above);
     const low = round === 0 ? startLow : !startLow;
     return { min, max, start: low ? min : max, step, buttonStep };
   });
@@ -57,5 +64,4 @@ export function calibrationTracks(
   return [tracks[0], tracks[1]];
 }
 
-// Dark and light: thumb positions below 0 are the dead zone and show as level 0.
 export const physicalLevel = (thumb: number) => Math.max(0, thumb);
