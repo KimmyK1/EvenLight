@@ -1,32 +1,20 @@
 "use client";
 
-import { useEffect } from "react";
 import { FLOW } from "@/lib/flow";
 import { useStudy } from "@/lib/store";
 import { useHydrated } from "@/lib/useHydrated";
 import { useBackGuard } from "@/lib/useBackGuard";
 import { STEP_COMPONENTS } from "@/components/steps";
-import type { Group } from "@/lib/types";
 
 export default function TestPage() {
   const hydrated = useHydrated();
-  const sessionId = useStudy((s) => s.sessionId);
   const stepIndex = useStudy((s) => s.stepIndex);
-  const start = useStudy((s) => s.start);
 
   const step = FLOW[Math.min(stepIndex, FLOW.length - 1)];
   const finished = step.id === "done";
   const { blocked, dismiss } = useBackGuard(hydrated && !finished);
 
-  useEffect(() => {
-    if (hydrated && !sessionId) {
-      // TEMPORARY: replaced by server-side group assignment in step 9
-      const group = (Math.floor(Math.random() * 4) + 1) as Group;
-      start(crypto.randomUUID(), group);
-    }
-  }, [hydrated, sessionId, start]);
-
-  if (!hydrated || !sessionId) return null;
+  if (!hydrated) return null;
 
   const Step = STEP_COMPONENTS[step.id];
   const progress = Math.round((stepIndex / (FLOW.length - 1)) * 100);
@@ -49,7 +37,7 @@ export default function TestPage() {
         </div>
       )}
 
-        <Step key={stepIndex} step={step} />
+      <Step key={stepIndex} step={step} />
     </main>
   );
 }

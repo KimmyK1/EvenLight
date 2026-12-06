@@ -4,16 +4,29 @@ import { useState } from "react";
 import { useStudy } from "@/lib/store";
 import { studyConfig } from "@/config/study.config";
 import Button from "@/components/ui/Button";
+import { startSession } from "@/lib/api";
 
 export default function ConsentStep() {
   const [agreed, setAgreed] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+  const start = useStudy((s) => s.start);
   const next = useStudy((s) => s.next);
   const saveAnswer = useStudy((s) => s.saveAnswer);
   const { contactEmail, deleteBy } = studyConfig.consent;
 
-  function handleContinue() {
-    saveAnswer("consent", { agreed: true, at: new Date().toISOString() });
-    next();
+  async function handleContinue() {
+    setLoading(true);
+    setError(false);
+    try {
+      const { sessionId, group } = await startSession();
+      start(sessionId, group); // resets the store with the new session
+      saveAnswer("consent", { agreed: true, at: new Date().toISOString() });
+      next();
+    } catch {
+      setError(true);
+      setLoading(false);
+    }
   }
 
   return (
@@ -58,8 +71,14 @@ export default function ConsentStep() {
         </span>
       </label>
 
-      <Button disabled={!agreed} onClick={handleContinue}>
-        Continue
+      {error && (
+        <p className="text-sm text-red-400">
+          Something went wrong when starting the study. Please check your connection and try again.
+        </p>
+       )}
+
+      <Button disabled={!agreed || loading} onClick={handleContinue}>
+        {loading ? "Starting…" : "Continue"}
       </Button>
     </div>
   );
