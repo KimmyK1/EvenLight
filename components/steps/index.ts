@@ -6,6 +6,8 @@ import PreSurveyStep from "./PreSurveyStep";
 import DarkCalibrationStep from "./DarkCalibrationStep";
 import LightCalibrationStep from "./LightCalibrationStep";
 import TintStep from "./TintStep";
+import BlockIntroStep from "./BlockIntroStep";
+import GutPickStep from "./GutPickStep";
 
 export type StepProps = { step: FlowStep };
 
@@ -15,8 +17,8 @@ export const STEP_COMPONENTS: Record<StepId, ComponentType<StepProps>> = {
   darkCalibration: DarkCalibrationStep,
   lightCalibration: LightCalibrationStep,
   tint: TintStep,
-  blockIntro: PlaceholderStep,
-  gutPick: PlaceholderStep,
+  blockIntro: BlockIntroStep,
+  gutPick: GutPickStep,
   rating: PlaceholderStep,
   methodCheck: PlaceholderStep,
   ranking: PlaceholderStep,

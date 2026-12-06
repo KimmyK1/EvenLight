@@ -6,6 +6,7 @@ export const studyConfig = {
   attributes: ["modern", "premium", "innovative", "cozy"] as const,
   ratingScale: { min: 1, max: 7 },
   gutPickMs: 3000,
+  fixationMs: 600,
 
   consent: {
     contactEmail: "Kimmykk@ug.kth.se",
