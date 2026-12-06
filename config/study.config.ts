@@ -53,9 +53,17 @@ export const studyConfig = {
   },
 
   calibration: {
-    darkMaxLevel: 64,     // slider range in 8-bit levels (0 to 64 of 255)
-    lightMaxLevel: 64,
-    tintRange: 0.3,       // slider goes from -0.3 (bluer) to +0.3 (warmer)
+    // Dark and light: each round the track runs from -deadZone to maxLevel (8-bit levels).
+    // Anything below 0 shows as level 0, so the start of the track looks the same.
+    deadZone: { min: 0, max: 24 },
+    maxLevel: { min: 40, max: 80 },
+    levelStep: 0.25,      // slider resolution in levels
+    levelButtonStep: 1,   // minus and plus buttons
+    // Tint: each round the track runs from -(tintRange + a) to (tintRange + b).
+    tintRange: 0.3,
+    tintPad: { min: 0, max: 0.25 },
+    tintStep: 0.0025,
+    tintButtonStep: 0.01,
     tintGrey: 128,        // the grey level of the tint patch
     tolerance: {
       dark: 10,           // max difference between rounds, in levels

@@ -16,8 +16,13 @@ function mulberry32(seed: number) {
   };
 }
 
+// Returns a function that gives repeatable numbers in [0, 1) for the same seed text.
+export function seededRandom(seedText: string): () => number {
+  return mulberry32(hash(seedText));
+}
+
 export function seededShuffle<T>(items: readonly T[], seedText: string): T[] {
-  const rand = mulberry32(hash(seedText));
+  const rand = seededRandom(seedText);
   const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));

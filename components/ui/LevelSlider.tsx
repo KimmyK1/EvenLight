@@ -4,20 +4,40 @@ type Props = {
   value: number;
   min: number;
   max: number;
+  /** Resolution of the slider track. */
   step?: number;
+  /** Change per press of the minus and plus buttons. Defaults to `step`. */
+  buttonStep?: number;
   label: string;
   onChange: (value: number) => void;
 };
 
-export default function LevelSlider({ value, min, max, step = 1, label, onChange }: Props) {
-  const clamp = (v: number) => Math.min(max, Math.max(min, Math.round(v / step) * step));
+export default function LevelSlider({
+  value,
+  min,
+  max,
+  step = 1,
+  buttonStep = step,
+  label,
+  onChange,
+}: Props) {
+  // Snap to the slider grid (counted from min, like the range input does) and stay in range.
+  const snap = (v: number) => {
+    const snapped = min + Math.round((v - min) / step) * step;
+    return Number(Math.min(max, Math.max(min, snapped)).toFixed(6));
+  };
 
   const btn =
-    "size-11 shrink-0 rounded-full border border-line bg-card text-xl leading-none";
+    "flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-card text-xl leading-none transition hover:border-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
   return (
-    <div className="flex items-center gap-3">
-      <button type="button" aria-label="Decrease" className={btn} onClick={() => onChange(clamp(value - step))}>
+    <div className="flex w-full items-center gap-3">
+      <button
+        type="button"
+        aria-label={`${label}: decrease`}
+        className={btn}
+        onClick={() => onChange(snap(value - buttonStep))}
+      >
         −
       </button>
       <input
@@ -28,9 +48,14 @@ export default function LevelSlider({ value, min, max, step = 1, label, onChange
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-11 w-full accent-[var(--color-accent)]"
+        className="h-11 min-w-0 flex-1 cursor-pointer accent-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       />
-      <button type="button" aria-label="Increase" className={btn} onClick={() => onChange(clamp(value + step))}>
+      <button
+        type="button"
+        aria-label={`${label}: increase`}
+        className={btn}
+        onClick={() => onChange(snap(value + buttonStep))}
+      >
         +
       </button>
     </div>

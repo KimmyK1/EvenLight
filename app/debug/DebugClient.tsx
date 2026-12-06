@@ -14,7 +14,9 @@ export default function DebugClient() {
   const ref = studyConfig.reference;
   const cal = studyConfig.calibration;
 
-  // Dark and light in slider levels (0 to 64), tint as a shift.
+  // Dark and light in levels (0 to the largest track maximum), tint as a shift.
+  const levelMax = cal.maxLevel.max;
+  const tintMax = cal.tintRange + cal.tintPad.max;
   const [dark, setDark] = useState(ref.darkThreshold * 255);
   const [light, setLight] = useState(ref.lightGap * 255);
   const [tint, setTint] = useState(ref.tint);
@@ -82,16 +84,16 @@ export default function DebugClient() {
 
       <section className="space-y-5">
         <div className="space-y-1">
-          <p className="text-sm">Dark threshold: {dark.toFixed(1)} levels (reference {(ref.darkThreshold * 255).toFixed(1)})</p>
-          <LevelSlider value={dark} min={0} max={cal.darkMaxLevel} step={0.5} label="Dark threshold" onChange={setDark} />
+          <p className="text-sm">Dark threshold: {dark.toFixed(2)} levels (reference {(ref.darkThreshold * 255).toFixed(1)})</p>
+          <LevelSlider value={dark} min={0} max={levelMax} step={cal.levelStep} buttonStep={cal.levelButtonStep} label="Dark threshold" onChange={setDark} />
         </div>
         <div className="space-y-1">
-          <p className="text-sm">Light gap: {light.toFixed(1)} levels (reference {(ref.lightGap * 255).toFixed(1)})</p>
-          <LevelSlider value={light} min={0} max={cal.lightMaxLevel} step={0.5} label="Light gap" onChange={setLight} />
+          <p className="text-sm">Light gap: {light.toFixed(2)} levels (reference {(ref.lightGap * 255).toFixed(1)})</p>
+          <LevelSlider value={light} min={0} max={levelMax} step={cal.levelStep} buttonStep={cal.levelButtonStep} label="Light gap" onChange={setLight} />
         </div>
         <div className="space-y-1">
-          <p className="text-sm">Tint: {tint.toFixed(2)} (reference {ref.tint.toFixed(2)})</p>
-          <LevelSlider value={tint} min={-cal.tintRange} max={cal.tintRange} step={0.01} label="Tint" onChange={setTint} />
+          <p className="text-sm">Tint: {tint.toFixed(4)} (reference {ref.tint.toFixed(2)})</p>
+          <LevelSlider value={tint} min={-tintMax} max={tintMax} step={cal.tintStep} buttonStep={cal.tintButtonStep} label="Tint" onChange={setTint} />
         </div>
 
         <p className="rounded-xl bg-card p-3 font-mono text-xs">
