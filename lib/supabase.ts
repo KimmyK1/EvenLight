@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 let client: SupabaseClient | null = null;
 
-// Server-side only. Uses the secret key, which bypasses Row Level Security.
+// Server-side only. Uses the secret key, which bypasses Row Level Security (little overkill).
 export function supabaseAdmin(): SupabaseClient {
   if (!client) {
     const url = process.env.SUPABASE_URL;
