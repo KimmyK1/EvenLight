@@ -60,7 +60,7 @@ export default function PreSurveyStep() {
     next();
   }
 
-  const field = "min-h-12 w-full rounded-xl border border-line bg-card px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  const field = "min-h-12 w-full rounded-xl border border-line bg-card px-4 py-3 text-ink placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
   return (
     <StepLayout
@@ -72,25 +72,39 @@ export default function PreSurveyStep() {
         </Button>
       }
     >
-      <div>
-        <label htmlFor="country" className="mb-3 block font-medium">
+      <div className="rounded-card border border-line bg-card p-4">
+        <label htmlFor="country" className="mb-3 block font-semibold text-ink">
           Which country are you in right now?
         </label>
-        <select
-          id="country"
-          value={a.country}
-          onChange={(e) => set("country")(e.target.value)}
-          className={field}
-        >
-          <option value="" disabled>
-            Choose a country
-          </option>
-          {q.countries.map((c) => (
-            <option key={c} value={c}>
-              {c}
+        <div className="relative">
+          <select
+            id="country"
+            value={a.country}
+            onChange={(e) => set("country")(e.target.value)}
+            className={`${field} cursor-pointer appearance-none pr-11 ${a.country === "" ? "text-muted" : ""}`}
+          >
+            <option value="" disabled>
+              Choose a country
             </option>
-          ))}
-        </select>
+            {q.countries.map((c) => (
+              <option key={c} value={c} className="text-ink">
+                {c}
+              </option>
+            ))}
+          </select>
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </div>
         {a.country === "Other" && (
           <input
             type="text"

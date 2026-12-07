@@ -83,7 +83,12 @@ export default function ThresholdStep({ mode }: { mode: Mode }) {
         </Button>
       }
     >
-      <StimulusFrame shape="square" style={{ backgroundColor: `rgb(${background} ${background} ${background})` }}>
+      <StimulusFrame
+        shape="square"
+        // The outline sits outside the square, so the pattern pixels are unchanged.
+        className={mode === "light" ? "outline-1 outline-line" : ""}
+        style={{ backgroundColor: `rgb(${background} ${background} ${background})` }}
+      >
         <svg viewBox="0 0 100 100" className="size-full" aria-hidden="true">
           <circle cx="50" cy="50" r="18" style={{ fill: `rgb(${circle} ${circle} ${circle})` }} />
         </svg>
@@ -98,6 +103,7 @@ export default function ThresholdStep({ mode }: { mode: Mode }) {
           step={track.step}
           buttonStep={track.buttonStep}
           label="Circle visibility"
+          variant={mode === "dark" ? "level" : "levelInverted"}
           onChange={handleChange}
         />
         {process.env.NODE_ENV === "development" && (

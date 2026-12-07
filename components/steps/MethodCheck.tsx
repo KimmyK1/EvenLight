@@ -77,7 +77,7 @@ export default function MethodCheckStep({ step }: StepProps) {
         src={images[names[i]]}
         alt={`Picture ${i + 1}`}
         onError={fail}
-        className="size-full object-contain"
+        className="h-full w-auto max-w-full rounded-xl object-contain"
       />
     );
   }
@@ -106,13 +106,10 @@ export default function MethodCheckStep({ step }: StepProps) {
       title="Spot the difference"
       meta={`Pair ${position + 1} of ${pairs.length}`}
       description={
-        <>
-          <p>
-            Look closely. Are these two pictures exactly the same? Some pairs are identical and
-            some are not.
-          </p>
-          <p className="md:hidden">Switch between the pictures with the buttons below them.</p>
-        </>
+        <p>
+          Look closely. Are these two pictures exactly the same? Some pairs are identical and
+          some are not.
+        </p>
       }
       actions={
         error ? (
@@ -134,31 +131,38 @@ export default function MethodCheckStep({ step }: StepProps) {
         <StimulusFrame className="bg-stimulus p-2">
           {picture(shown)}
         </StimulusFrame>
-        <div role="group" aria-label="Which picture to show" className="flex gap-2">
+        <div
+          role="group"
+          aria-label="Which picture to show"
+          className="flex gap-1 rounded-full border border-line bg-card p-1"
+        >
           {([0, 1] as const).map((i) => (
             <button
               key={i}
               type="button"
               aria-pressed={shown === i}
               onClick={() => show(i)}
-              className={`min-h-11 flex-1 rounded-full border px-4 text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                shown === i
-                  ? "border-accent bg-accent text-bg"
-                  : "border-line bg-card text-ink hover:border-muted"
+              className={`min-h-11 flex-1 rounded-full px-4 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                shown === i ? "bg-ink text-bg" : "text-ink hover:bg-bg"
               }`}
             >
               Picture {i + 1}
             </button>
           ))}
         </div>
+        <p className="text-center text-[13px] text-muted">
+          Switch between the pictures to compare them.
+        </p>
       </div>
 
-      {/* From md up: both pictures side by side. */}
-      <div className="hidden gap-3 md:grid md:grid-cols-2">
+      {/* From md up: both pictures side by side, labels under them. */}
+      <div className="wide hidden gap-4 md:grid md:grid-cols-2">
         {names.map((_, i) => (
-          <figure key={`${position}-${i}`} className="space-y-1">
-            <figcaption className="text-xs text-muted">Picture {i + 1}</figcaption>
+          <figure key={`${position}-${i}`} className="flex flex-col items-center gap-3">
             <StimulusFrame className="bg-stimulus p-2">{picture(i)}</StimulusFrame>
+            <figcaption className="rounded-full border border-line bg-card px-3 py-1 text-[13px] font-semibold text-ink">
+              Picture {i + 1}
+            </figcaption>
           </figure>
         ))}
       </div>

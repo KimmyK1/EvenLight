@@ -84,9 +84,10 @@ export default function TintStep() {
           step={track.step}
           buttonStep={track.buttonStep}
           label="Colour of the square"
+          variant="tint"
           onChange={handleChange}
         />
-        <div className="flex justify-between px-14 text-xs text-muted" aria-hidden="true">
+        <div className="flex justify-between px-3 text-xs text-muted" aria-hidden="true">
           <span>Bluer</span>
           <span>Warmer</span>
         </div>

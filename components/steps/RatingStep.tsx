@@ -78,7 +78,7 @@ export default function RatingStep({ step }: StepProps) {
             src={images[oven]}
             alt={`Oven ${position + 1}`}
             onError={fail}
-            className="size-full object-contain"
+            className="h-full w-auto max-w-full rounded-xl object-contain"
           />
         ) : (
           <span className="text-sm text-muted">Loading…</span>

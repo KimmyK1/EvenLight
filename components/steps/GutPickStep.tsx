@@ -160,12 +160,12 @@ export default function GutPickStep({ step }: StepProps) {
         description={
           <>
             {loadError && (
-              <div className="rounded-xl border border-line bg-card">
+              <div className="rounded-card border border-line bg-card">
                 <StimulusError />
               </div>
             )}
             {restarted && !loadError && (
-              <p role="status" className="rounded-xl border border-line bg-card p-3 text-ink">
+              <p role="status" className="rounded-card border border-line bg-card p-4 text-ink">
                 The pictures were interrupted, so they will start again from the first oven.
               </p>
             )}
@@ -203,23 +203,25 @@ export default function GutPickStep({ step }: StepProps) {
       title="First impression"
       meta={phase === "showing" ? `Oven ${current + 1}` : "\u00a0"}
     >
-      <StimulusFrame className="bg-stimulus p-2">
-        {phase === "showing" && images ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={current}
-            src={images[order[current]]}
-            alt={`Oven ${current + 1}`}
-            onLoad={handleImageLoad}
-            onError={handleImageError}
-            className="size-full object-contain"
-          />
-        ) : (
-          <span className="text-2xl text-muted" aria-hidden="true">
-            +
-          </span>
-        )}
-      </StimulusFrame>
+      <div className="wide">
+        <StimulusFrame large className="bg-stimulus p-2">
+          {phase === "showing" && images ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={current}
+              src={images[order[current]]}
+              alt={`Oven ${current + 1}`}
+              onLoad={handleImageLoad}
+              onError={handleImageError}
+              className="h-full w-auto max-w-full rounded-xl object-contain"
+            />
+          ) : (
+            <span className="text-2xl text-muted" aria-hidden="true">
+              +
+            </span>
+          )}
+        </StimulusFrame>
+      </div>
     </StepLayout>
   );
 }

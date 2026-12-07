@@ -69,11 +69,11 @@ export default function RankingStep() {
       }
     >
       {error ? (
-        <div className="rounded-2xl bg-stimulus">
+        <div className="rounded-card border border-line bg-card">
           <StimulusError />
         </div>
       ) : (
-        <div className="mx-auto grid w-full max-w-[57dvh] gap-3 md:max-w-none md:grid-cols-3">
+        <div className="wide mx-auto grid w-full max-w-[57dvh] gap-3 [--wide-max:75rem] md:max-w-none md:grid-cols-3 md:gap-4">
           {display.map((oven, i) => {
             const place = ranking.indexOf(oven);
             return (
@@ -84,24 +84,30 @@ export default function RankingStep() {
                 aria-pressed={place >= 0}
                 aria-label={place >= 0 ? `Picture ${i + 1}, ranked ${PLACES[place]}` : `Picture ${i + 1}`}
                 onClick={() => toggle(oven)}
-                className={`relative overflow-hidden rounded-2xl border-2 bg-stimulus p-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                  place >= 0 ? "border-accent" : "border-transparent"
+                className={`flex flex-col items-center gap-2 rounded-card bg-card p-2 pb-2.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                  place >= 0 ? "ring-2 ring-ink" : "ring-1 ring-line hover:ring-muted"
                 }`}
               >
-                {images ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={images[oven]}
-                    alt=""
-                    onError={fail}
-                    className="aspect-[1600/1067] w-full object-contain"
-                  />
-                ) : (
-                  <div className="aspect-[1600/1067] w-full" />
-                )}
-                {place >= 0 && (
-                  <span className="absolute left-3 top-3 rounded-full bg-accent px-3 py-1 text-sm font-medium text-bg">
+                <div className="w-full overflow-hidden rounded-xl bg-stimulus p-2">
+                  {images ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={images[oven]}
+                      alt=""
+                      onError={fail}
+                      className="aspect-[1600/1067] w-full rounded-sm object-contain"
+                    />
+                  ) : (
+                    <div className="aspect-[1600/1067] w-full" />
+                  )}
+                </div>
+                {place >= 0 ? (
+                  <span className="flex h-7 items-center rounded-full bg-ink px-3 text-[13px] font-semibold text-bg">
                     {PLACES[place]}
+                  </span>
+                ) : (
+                  <span className="flex h-7 items-center text-[13px] text-muted">
+                    Picture {i + 1}
                   </span>
                 )}
               </button>
@@ -111,7 +117,7 @@ export default function RankingStep() {
       )}
 
       <div>
-        <label htmlFor="reason" className="mb-3 block font-medium">
+        <label htmlFor="reason" className="mb-3 block font-semibold text-ink">
           Why did you rank your favourite first?
         </label>
         <textarea
@@ -120,7 +126,7 @@ export default function RankingStep() {
           maxLength={MAX_REASON}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          className="w-full rounded-xl border border-line bg-card px-4 py-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="w-full rounded-xl border border-line bg-card px-4 py-3 text-ink placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           placeholder="For example what you liked about the light. Please don't write names or personal details."
         />
       </div>

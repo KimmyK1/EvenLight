@@ -16,17 +16,13 @@ export default function RatingScale({ name, question, low, high, min, max, value
 
   return (
     <fieldset>
-      <legend className="mb-3 font-medium">{question}</legend>
-      <div className="flex justify-between gap-1">
+      <legend className="mb-3 font-semibold text-ink">{question}</legend>
+      {/* Each label fills its whole column, so the tap area is wider than the visible box. */}
+      <div className="-mx-[3px] grid" style={{ gridTemplateColumns: `repeat(${points.length}, minmax(0, 1fr))` }}>
         {points.map((p) => {
           const selected = value === p;
           return (
-            <label
-              key={p}
-              className={`flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border text-sm transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
-                selected ? "border-accent bg-accent text-bg" : "border-line bg-card hover:border-muted"
-              }`}
-            >
+            <label key={p} className="group flex h-11 cursor-pointer px-[3px]">
               <input
                 type="radio"
                 name={name}
@@ -35,7 +31,15 @@ export default function RatingScale({ name, question, low, high, min, max, value
                 onChange={() => onChange(p)}
                 className="sr-only"
               />
-              {p}
+              <span
+                className={`flex flex-1 items-center justify-center rounded-xl border transition group-has-[:focus-visible]:outline-2 group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-ink ${
+                  selected
+                    ? "border-ink bg-ink font-semibold text-bg"
+                    : "border-line bg-card text-ink group-hover:border-muted"
+                }`}
+              >
+                {p}
+              </span>
             </label>
           );
         })}

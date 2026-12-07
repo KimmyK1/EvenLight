@@ -43,6 +43,22 @@ export default function DoneStep() {
 
   return (
     <StepLayout
+      centered
+      icon={
+        <svg
+          viewBox="0 0 48 48"
+          aria-hidden="true"
+          className="size-12 text-ink"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="24" cy="24" r="20" />
+          <path d="M16 24.5l5.5 5.5L32.5 18.5" />
+        </svg>
+      }
       title="Thank you!"
       description={
         <p role="status">
@@ -54,11 +70,11 @@ export default function DoneStep() {
       }
       actions={status === "error" ? <Button onClick={retry}>Try again</Button> : undefined}
     >
-      <div className="rounded-2xl border border-line bg-card p-4">
-        <p className="text-xs text-muted">Your code</p>
-        <p className="font-mono text-2xl tracking-widest">{code}</p>
+      <div className="w-full max-w-xs rounded-card border border-line bg-card px-4 py-5">
+        <p className="text-[13px] tracking-[0.02em] text-muted">Your code</p>
+        <p className="mt-1 font-mono text-2xl tracking-[0.3em] text-ink">{code}</p>
       </div>
-      <p className="text-sm text-muted">
+      <p className="max-w-sm text-muted">
         If you want your answers deleted later, email this code to{" "}
         <span className="break-all">{studyConfig.consent.contactEmail}</span>.
       </p>
