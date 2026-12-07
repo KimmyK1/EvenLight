@@ -2,16 +2,12 @@ import type { CSSProperties, ReactNode } from "react";
 
 type Props = {
   children?: ReactNode;
-  /** "photo" for the oven images (1600 x 1067), "square" for calibration patterns. */
   shape?: "photo" | "square";
-  /** Photo only: allow a taller panel from md up, for a single picture on its own. */
   large?: boolean;
   className?: string;
   style?: CSSProperties;
 };
 
-// Centred panel with a fixed aspect ratio. On small screens the height is capped so the
-// panel and its controls fit together; the width shrinks with it to keep the ratio.
 const SHAPES = {
   photo:
     "aspect-[1600/1067] max-h-[38dvh] max-w-[57dvh] md:max-h-[60dvh] md:max-w-[90dvh]",

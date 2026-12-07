@@ -72,7 +72,6 @@ export default function MethodCheckStep({ step }: StepProps) {
     if (error) return <StimulusError />;
     if (!images) return <span className="text-sm text-muted">Loading…</span>;
     return (
-      // eslint-disable-next-line @next/next/no-img-element
       <img
         src={images[names[i]]}
         alt={`Picture ${i + 1}`}
@@ -155,7 +154,6 @@ export default function MethodCheckStep({ step }: StepProps) {
         </p>
       </div>
 
-      {/* From md up: both pictures side by side, labels under them. */}
       <div className="wide hidden gap-4 md:grid md:grid-cols-2">
         {names.map((_, i) => (
           <figure key={`${position}-${i}`} className="flex flex-col items-center gap-3">

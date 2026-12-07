@@ -23,8 +23,7 @@ export function paramsFor(block: Block, answers: Record<string, unknown>): Corre
 
 type CacheEntry = { paramsKey: string; promise: Promise<StimulusSet> };
 
-// One entry per block. If the correction changes (for example a new session in the same
-// tab), the old images are replaced and their blob URLs released.
+// One entry per block.
 const cache = new Map<string, CacheEntry>();
 
 function release(promise: Promise<StimulusSet>) {
@@ -33,8 +32,7 @@ function release(promise: Promise<StimulusSet>) {
     .catch(() => {});
 }
 
-// Every image goes through the canvas, also in the uncalibrated block (with IDENTITY),
-// so the correction is the only difference between the blocks.
+
 export function prepareBlockImages(block: Block, params: CorrectionParams): Promise<StimulusSet> {
   const key = `${block.imageSet}-${block.condition}`;
   const paramsKey = JSON.stringify(params);
@@ -81,8 +79,6 @@ export function prepareBlockImages(block: Block, params: CorrectionParams): Prom
   return promise;
 }
 
-// Drops a block's prepared images (for example after an <img> failed to show one), so the
-// next prepareBlockImages call builds them again.
 export function invalidateBlockImages(block: Block) {
   const key = `${block.imageSet}-${block.condition}`;
   const existing = cache.get(key);

@@ -3,7 +3,7 @@ import { studyConfig } from "@/config/study.config";
 export type CalibrationInput = {
   dark: number;  // 0 to 1
   light: number; // 0 to 1
-  tint: number;  // semi-randomized so its not clamped at the same all the time
+  tint: number;  // randomized so its not clamped at the same all the time
 };
 
 export type CorrectionParams = {

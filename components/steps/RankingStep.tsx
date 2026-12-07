@@ -90,7 +90,6 @@ export default function RankingStep() {
               >
                 <div className="w-full overflow-hidden rounded-xl bg-stimulus p-2">
                   {images ? (
-                    // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={images[oven]}
                       alt=""

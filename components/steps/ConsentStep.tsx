@@ -95,7 +95,7 @@ export default function ConsentStep() {
         </span>
       </label>
 
-      {/* Honeypot: hidden from people, simple bots fill it in. */}
+      {/* Honeypot: hidden from people, simple bots fill it in hehe. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
           Website

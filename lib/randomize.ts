@@ -16,7 +16,7 @@ function mulberry32(seed: number) {
   };
 }
 
-// Returns a function that gives repeatable numbers in [0, 1) for the same seed text.
+
 export function seededRandom(seedText: string): () => number {
   return mulberry32(hash(seedText));
 }

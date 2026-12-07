@@ -76,7 +76,6 @@ export default function GutPickStep({ step }: StepProps) {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [phase]);
 
-  // On unmount, stop the timer and make any pending animation frame callbacks a no-op.
   useEffect(
     () => () => {
       run.current += 1;
@@ -206,7 +205,6 @@ export default function GutPickStep({ step }: StepProps) {
       <div className="wide">
         <StimulusFrame large className="bg-stimulus p-2">
           {phase === "showing" && images ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img
               key={current}
               src={images[order[current]]}

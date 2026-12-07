@@ -13,13 +13,10 @@ export type Track = {
 
 type Range = { min: number; max: number };
 
-// Removes floating point noise such as 0.30000000000000004.
 const tidy = (v: number) => Number(v.toFixed(6));
 
 const snap = (v: number, step: number) => tidy(Math.round(v / step) * step);
 
-// Two values from a range that are far apart: a low one in the bottom 40% of the range,
-// and a high one at least 60% of the range above it.
 function farApart(range: Range, step: number, randLow: () => number, randHigh: () => number) {
   const span = range.max - range.min;
   const low = range.min + randLow() * span * 0.4;
@@ -47,7 +44,6 @@ export function calibrationTracks(
   const lowEnd = farApart(lowRange, step, rand[0], rand[1]);
   const highEnd = farApart(highRange, step, rand[1], rand[0]);
 
-  // Round A: short lower extension, long upper one. Round B: the opposite.
   const ends = [
     { below: lowEnd.low, above: highEnd.high },
     { below: lowEnd.high, above: highEnd.low },

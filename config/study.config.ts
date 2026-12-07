@@ -53,8 +53,6 @@ export const studyConfig = {
   },
 
   calibration: {
-    // Dark and light: each round the track runs from -deadZone to maxLevel (8-bit levels).
-    // Anything below 0 shows as level 0, so the start of the track looks the same.
     deadZone: { min: 0, max: 24 },
     maxLevel: { min: 40, max: 80 },
     levelStep: 0.25,      // slider resolution in levels

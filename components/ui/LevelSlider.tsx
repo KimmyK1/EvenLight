@@ -7,17 +7,9 @@ type Props = {
   value: number;
   min: number;
   max: number;
-  /** Resolution of the slider track. */
   step?: number;
-  /** Change per press of the minus and plus buttons. Defaults to `step`. */
   buttonStep?: number;
   label: string;
-  /**
-   * Icons at the ends, matching what each end does.
-   * "level": moon left, sun right (higher value = lighter).
-   * "levelInverted": sun left, moon right (higher value = darker).
-   * "tint": snowflake left (bluer), flame right (warmer).
-   */
   variant?: "level" | "levelInverted" | "tint";
   onChange: (value: number) => void;
 };

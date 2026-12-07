@@ -28,7 +28,7 @@ export type FlowStep = {
 };
 
 // One round of a calibration slider, in slider units: levels (0 to 255) for dark and
-// light, colour shift for tint. `value` is the physical value that was shown.
+// light, colour shift for tint. value is the physical value that was shown.
 export type CalibrationRound = {
   trackMin: number;
   trackMax: number;

@@ -73,7 +73,6 @@ export default function RatingStep({ step }: StepProps) {
         {error ? (
           <StimulusError />
         ) : images ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={images[oven]}
             alt={`Oven ${position + 1}`}

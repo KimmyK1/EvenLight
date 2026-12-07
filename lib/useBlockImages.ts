@@ -40,7 +40,6 @@ export function useBlockImages(index: BlockIndex) {
     };
   }, [block, index, attempt]);
 
-  // For an <img> onError: the prepared image could not be shown.
   const fail = useCallback(() => setState({ images: null, error: true }), []);
 
   const retry = useCallback(() => {

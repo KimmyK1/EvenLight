@@ -120,7 +120,6 @@ export default function DebugClient() {
         <figure className="space-y-2">
           <figcaption className="text-sm text-muted">Original</figcaption>
           <div className="rounded-2xl bg-stimulus p-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={src} alt="Original" className="w-full" />
           </div>
         </figure>
@@ -128,7 +127,7 @@ export default function DebugClient() {
           <figcaption className="text-sm text-muted">Corrected</figcaption>
           <div className="rounded-2xl bg-stimulus p-3">
             {corrected ? (
-              // eslint-disable-next-line @next/next/no-img-element
+              
               <img src={corrected} alt="Corrected" className="w-full" />
             ) : (
               <p className="p-6 text-sm text-muted">Processing…</p>

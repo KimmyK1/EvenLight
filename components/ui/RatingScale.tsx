@@ -17,7 +17,6 @@ export default function RatingScale({ name, question, low, high, min, max, value
   return (
     <fieldset>
       <legend className="mb-3 font-semibold text-ink">{question}</legend>
-      {/* Each label fills its whole column, so the tap area is wider than the visible box. */}
       <div className="-mx-[3px] grid" style={{ gridTemplateColumns: `repeat(${points.length}, minmax(0, 1fr))` }}>
         {points.map((p) => {
           const selected = value === p;

@@ -3,20 +3,13 @@ import type { ReactNode } from "react";
 type Props = {
   title: ReactNode;
   description?: ReactNode;
-  /** Small line above the title, for example "Round 1 of 2". */
   meta?: ReactNode;
-  /** Small illustration above the title. */
   icon?: ReactNode;
-  /** Centre the header and content, for short closing screens. */
   centered?: boolean;
   children?: ReactNode;
-  /** The button area. Rendered in a bar that stays visible at the bottom of the screen. */
   actions?: ReactNode;
 };
 
-// Spacing scale used by every step:
-//   gap between sections: 5 (mobile) / 8 (md and up)
-//   gap inside a section: 2 (title and text) / 3 (controls)
 export default function StepLayout({
   title,
   description,
